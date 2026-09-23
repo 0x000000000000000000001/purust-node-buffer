@@ -2,8 +2,8 @@
 // representation: a reference-counted byte vector plus a view range. Slices
 // share the vector, so mutating a mutable slice updates the original, exactly
 // like Node's overlapping `Buffer.slice`.
-use std::cell::RefCell;
 use std::rc::Rc;
+use std::sync::Mutex;
 
 use Purs_Node_Encoding::{
     purust_encoding_decode, purust_encoding_encode, purust_encoding_from_adt,
@@ -11,7 +11,7 @@ use Purs_Node_Encoding::{
 };
 
 pub struct ImmutableBuffer {
-    data: Rc<RefCell<Vec<u8>>>,
+    data: Rc<Mutex<Vec<u8>>>,
     offset: usize,
     length: usize,
 }
@@ -22,13 +22,13 @@ impl ImmutableBuffer {
     }
 
     pub fn bytes(&self) -> Vec<u8> {
-        self.data.borrow()[self.offset..self.offset + self.length].to_vec()
+        self.data.lock().unwrap()[self.offset..self.offset + self.length].to_vec()
     }
 
     /// Runs `f` on the view's bytes; mutations affect every handle that shares
     /// the underlying storage.
     pub fn with_bytes_mut<T>(&self, f: impl FnOnce(&mut [u8]) -> T) -> T {
-        let mut data = self.data.borrow_mut();
+        let mut data = self.data.lock().unwrap();
         f(&mut data[self.offset..self.offset + self.length])
     }
 
@@ -44,7 +44,7 @@ impl ImmutableBuffer {
 pub fn purust_buffer_from_bytes(bytes: Vec<u8>) -> Rc<ImmutableBuffer> {
     let length = bytes.len();
     Rc::new(ImmutableBuffer {
-        data: Rc::new(RefCell::new(bytes)),
+        data: Rc::new(Mutex::new(bytes)),
         offset: 0,
         length,
     })
