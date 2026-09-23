@@ -13,6 +13,9 @@ package:
       - assert
       - console
 workspace:
+  backend:
+    cmd: ../purust/bin/purust
+    args: [--main, Test.Main, --source, output, --out, output/purust_output]
   packageSet:
     registry: 77.7.0
   extraPackages:
@@ -22,6 +25,8 @@ workspace:
       path: "../purust-argonaut-core"
     arrays:
       path: "../purust-arrays"
+    arraybuffer-types:
+      path: "../purust-arraybuffer-types"
     assert:
       path: "../purust-assert"
     avar:
