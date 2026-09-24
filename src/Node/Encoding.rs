@@ -14,8 +14,10 @@ pub enum EncodingKind {
     Hex,
 }
 
+/// Node accepts encoding names case-insensitively; `setEncoding` stores the
+/// PureScript `show` output (`"UTF16LE"`, `"UCS2"`, ...).
 pub fn purust_encoding_from_name(name: &str) -> EncodingKind {
-    match name {
+    match name.to_ascii_lowercase().as_str() {
         "ascii" => EncodingKind::Ascii,
         "utf8" => EncodingKind::Utf8,
         "utf16le" => EncodingKind::Utf16Le,
